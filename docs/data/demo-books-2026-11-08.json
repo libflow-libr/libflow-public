@@ -1,0 +1,727 @@
+{
+  "source": "Кураторський набір: Open Library та перевірене видання Harvard Ukrainian Research Institute",
+  "date": "2026-11-08",
+  "physicalCopies": 0,
+  "books": [
+    {
+      "title": "Гобіт, або туди і звідти",
+      "author": "Джон Р. Р. Толкін (J.R.R. Tolkien)",
+      "isbn": "9786176642145",
+      "category": "Фантастика",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL62190138M",
+      "source_author": "J.R.R. Tolkien"
+    },
+    {
+      "title": "Гра Престолів",
+      "author": "Джордж Р. Р. Мартін (George R. R. Martin)",
+      "isbn": "9789669482716",
+      "category": "Фантастика",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL47304835M",
+      "source_author": "George R. R. Martin"
+    },
+    {
+      "title": "Гаррі Поттер і філософський камінь",
+      "author": "Джоан Ролінґ (J. K. Rowling)",
+      "isbn": "9789667047399",
+      "category": "Фантастика",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL37389561M",
+      "source_author": "J. K. Rowling"
+    },
+    {
+      "title": "Двір мороку і гніву",
+      "author": "Сара Дж. Маас (Sarah J. Maas)",
+      "isbn": "9789669822758",
+      "category": "Фантастика",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL47305793M",
+      "source_author": "Sarah J. Maas"
+    },
+    {
+      "title": "Оповідь служниці",
+      "author": "Маргарет Етвуд (Margaret Atwood)",
+      "isbn": "9786171240889",
+      "category": "Фантастика",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL27271462M",
+      "source_author": "Margaret Atwood"
+    },
+    {
+      "title": "Тінь та кістка",
+      "author": "Лі Бардуго (Leigh Bardugo)",
+      "isbn": "9786171288737",
+      "category": "Фантастика",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL47304967M",
+      "source_author": "Leigh Bardugo"
+    },
+    {
+      "title": "Гаррі Поттер і таємна кімната",
+      "author": "Джоан Ролінґ (J. K. Rowling)",
+      "isbn": "9789667047344",
+      "category": "Фантастика",
+      "year": 2014,
+      "source": "https://openlibrary.org/books/OL27539566M",
+      "source_author": "J. K. Rowling"
+    },
+    {
+      "title": "Гаррі Поттер і орден Фенікса",
+      "author": "Джоан Ролінґ (J. K. Rowling)",
+      "isbn": "9789667047429",
+      "category": "Фантастика",
+      "year": 2003,
+      "source": "https://openlibrary.org/books/OL27540328M",
+      "source_author": "J. K. Rowling"
+    },
+    {
+      "title": "Трон зі скла",
+      "author": "Сара Дж. Маас (Sarah J. Maas)",
+      "isbn": "9789669824158",
+      "category": "Фантастика",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL47305816M",
+      "source_author": "Sarah J. Maas"
+    },
+    {
+      "title": "Шістка воронів",
+      "author": "Лі Бардуго (Leigh Bardugo)",
+      "isbn": "9786176907176",
+      "category": "Фантастика",
+      "year": 2015,
+      "source": "https://openlibrary.org/books/OL46956656M",
+      "source_author": "Leigh Bardugo"
+    },
+    {
+      "title": "Гаррі Поттер і прокляте дитя",
+      "author": "Джоан Ролінґ; Джек Торн; Джон Тіффані",
+      "isbn": "9786175851128",
+      "category": "Фантастика",
+      "year": 2016,
+      "source": "https://openlibrary.org/books/OL37598475M",
+      "source_author": "Jack Thorne; John Tiffany"
+    },
+    {
+      "title": "Двір шипів та троянд",
+      "author": "Сара Дж. Маас (Sarah J. Maas)",
+      "isbn": "9789669821331",
+      "category": "Фантастика",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL47305782M",
+      "source_author": "Sarah J. Maas"
+    },
+    {
+      "title": "Облога та штурм",
+      "author": "Лі Бардуго (Leigh Bardugo)",
+      "isbn": "9786171293748",
+      "category": "Фантастика",
+      "year": 2022,
+      "source": "https://openlibrary.org/books/OL47305033M",
+      "source_author": "Leigh Bardugo"
+    },
+    {
+      "title": "Двір крил і руїн",
+      "author": "Сара Дж. Маас (Sarah J. Maas)",
+      "isbn": "9789669824042",
+      "category": "Фантастика",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL47305810M",
+      "source_author": "Sarah J. Maas"
+    },
+    {
+      "title": "Корона опівночі",
+      "author": "Сара Дж. Маас (Sarah J. Maas)",
+      "isbn": "9789669825247",
+      "category": "Фантастика",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL47305817M",
+      "source_author": "Sarah J. Maas"
+    },
+    {
+      "title": "Дюна",
+      "author": "Френк Герберт (Frank Herbert)",
+      "isbn": "9786171276895",
+      "category": "Фантастика",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL40212545M",
+      "source_author": "Frank Herbert"
+    },
+    {
+      "title": "Коти-вояки: На волю!",
+      "author": "Ерін Гантер (Erin Hunter)",
+      "isbn": "9786177312450",
+      "category": "Фантастика",
+      "year": 2019,
+      "source": "https://openlibrary.org/books/OL36086000M",
+      "source_author": "Erin Hunter"
+    },
+    {
+      "title": "Двір холоду і зоряного сяйва",
+      "author": "Сара Дж. Маас (Sarah J. Maas)",
+      "isbn": "9789669829450",
+      "category": "Фантастика",
+      "year": 2022,
+      "source": "https://openlibrary.org/books/OL47305814M",
+      "source_author": "Sarah J. Maas"
+    },
+    {
+      "title": "Королівство шахраїв",
+      "author": "Лі Бардуго (Leigh Bardugo)",
+      "isbn": "9789669422828",
+      "category": "Фантастика",
+      "year": 2018,
+      "source": "https://openlibrary.org/books/OL47304787M",
+      "source_author": "Leigh Bardugo"
+    },
+    {
+      "title": "Руїна та відновлення",
+      "author": "Лі Бардуго (Leigh Bardugo)",
+      "isbn": "9786171298019",
+      "category": "Фантастика",
+      "year": 2022,
+      "source": "https://openlibrary.org/books/OL47305055M",
+      "source_author": "Leigh Bardugo"
+    },
+    {
+      "title": "Дев’ятий Дім",
+      "author": "Лі Бардуго (Leigh Bardugo)",
+      "isbn": "9789669821836",
+      "category": "Фантастика",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL47305631M",
+      "source_author": "Leigh Bardugo"
+    },
+    {
+      "title": "Король шрамів",
+      "author": "Лі Бардуго (Leigh Bardugo)",
+      "isbn": "9789669826916",
+      "category": "Фантастика",
+      "year": 2022,
+      "source": "https://openlibrary.org/books/OL47305628M",
+      "source_author": "Leigh Bardugo"
+    },
+    {
+      "title": "Сталевий Алхімік, Том 1",
+      "author": "荒川弘",
+      "isbn": "9786178109141",
+      "category": "Фантастика",
+      "year": 2022,
+      "source": "https://openlibrary.org/books/OL47373695M",
+      "source_author": "荒川弘"
+    },
+    {
+      "title": "Minecraft. Острів",
+      "author": "Max Brooks; Макс Брукс",
+      "isbn": "9786177688630",
+      "category": "Фантастика",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL55145987M",
+      "source_author": "Max Brooks; Макс Брукс"
+    },
+    {
+      "title": "Смерканок",
+      "author": "Jay Kristoff",
+      "isbn": "9786178383909",
+      "category": "Фантастика",
+      "year": 2025,
+      "source": "https://openlibrary.org/books/OL47620269M",
+      "source_author": "Jay Kristoff"
+    },
+    {
+      "title": "Сталевий Алхімік, Том 2",
+      "author": "荒川弘",
+      "isbn": "9786178109257",
+      "category": "Фантастика",
+      "year": 2023,
+      "source": "https://openlibrary.org/books/OL47373377M",
+      "source_author": "荒川弘"
+    },
+    {
+      "title": "Усе про Карлсона, що живе на даху",
+      "author": "Астрід Ліндгрен (Astrid Lindgren)",
+      "isbn": "9789669171573",
+      "category": "Фантастика",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL26684441M",
+      "source_author": "Astrid Lindgren"
+    },
+    {
+      "title": "Казковий Місяць",
+      "author": "Wolfgang Hohlbein; Heike Hohlbein",
+      "isbn": "9789664210680",
+      "category": "Фантастика",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL36642061M",
+      "source_author": "Wolfgang Hohlbein; Heike Hohlbein"
+    },
+    {
+      "title": "Місто",
+      "author": "Валер'ян Підмогильний",
+      "isbn": "9786177498581",
+      "category": "Українська література",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL37257986M",
+      "source_author": "Валер'ян Підмогильний"
+    },
+    {
+      "title": "Нова Земля: Самостійна історія у світі серії Спадок Північного Моря",
+      "author": "Ruslana Pidsadiuk",
+      "isbn": "9798186961413",
+      "category": "Фантастика",
+      "year": 2026,
+      "source": "https://openlibrary.org/books/OL62313602M",
+      "source_author": "Ruslana Pidsadiuk"
+    },
+    {
+      "title": "Спадок Північного Моря: Серія Спадок Північного Моря Книга Третя",
+      "author": "Ruslana Pidsadiuk",
+      "isbn": "9798242236561",
+      "category": "Фантастика",
+      "year": 2026,
+      "source": "https://openlibrary.org/books/OL62313272M",
+      "source_author": "Ruslana Pidsadiuk"
+    },
+    {
+      "title": "Кантика для Лейбовіца",
+      "author": "Walter M. Miller Jr.; Волтер Майкл Міллер-молодший",
+      "isbn": "9789661056076",
+      "category": "Наукова фантастика",
+      "year": 2018,
+      "source": "https://openlibrary.org/books/OL40225732M",
+      "source_author": "Walter M. Miller Jr.; Волтер Майкл Міллер-молодший"
+    },
+    {
+      "title": "Про письменство",
+      "author": "Стівен Кінг (Stephen King)",
+      "isbn": "9786171234277",
+      "category": "Публіцистика",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL26445187M",
+      "source_author": "Stephen King"
+    },
+    {
+      "title": "Син начальника сиріт",
+      "author": "Adam Johnson",
+      "isbn": "9786171205024",
+      "category": "Художня література",
+      "year": 2016,
+      "source": "https://openlibrary.org/books/OL26388395M",
+      "source_author": "Adam Johnson"
+    },
+    {
+      "title": "Нові темні віки: Колонія",
+      "author": "Макс Кідрук",
+      "isbn": "9786179540608",
+      "category": "Наукова фантастика",
+      "year": 2023,
+      "source": "https://openlibrary.org/books/OL57439691M",
+      "source_author": "Макс Кідрук"
+    },
+    {
+      "title": "Бот",
+      "author": "Макс Кідрук",
+      "isbn": "9789661450645",
+      "category": "Наукова фантастика",
+      "year": 2012,
+      "source": "https://openlibrary.org/books/OL36692247M",
+      "source_author": "Макс Кідрук"
+    },
+    {
+      "title": "Жорстоке небо",
+      "author": "Макс Кідрук",
+      "isbn": "9789661478434",
+      "category": "Детектив",
+      "year": 2014,
+      "source": "https://openlibrary.org/books/OL53053021M",
+      "source_author": "Макс Кідрук"
+    },
+    {
+      "title": "Вілла Деккера",
+      "author": "Юрій Винничук",
+      "isbn": "9786175220016",
+      "category": "Детектив",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL55450471M",
+      "source_author": "Юрій Винничук"
+    },
+    {
+      "title": "Капітан пішов на обід, корабель захопили матроси",
+      "author": "Чарльз Буковскі (Charles Bukowski)",
+      "isbn": "9789669756152",
+      "category": "Художня література",
+      "year": 2019,
+      "source": "https://openlibrary.org/books/OL38563646M",
+      "source_author": "Charles Bukowski"
+    },
+    {
+      "title": "Маруся Чурай",
+      "author": "Ліна Костенко",
+      "isbn": "9786175851456",
+      "category": "Поезія",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL37351811M",
+      "source_author": "Ліна Костенко"
+    },
+    {
+      "title": "Український декамерон",
+      "author": "R. V. Pikhmanet︠s︡ʹ; Ivan Oksentiĭovych Denysi︠u︡k",
+      "isbn": "9785851540332",
+      "category": "Літературознавство",
+      "year": 1993,
+      "source": "https://openlibrary.org/books/OL1184574M",
+      "source_author": "R. V. Pikhmanet︠s︡ʹ; Ivan Oksentiĭovych Denysi︠u︡k"
+    },
+    {
+      "title": "Дівчина Онлайн",
+      "author": "Зої Сагг (Zoe Sugg)",
+      "isbn": "9786176796190",
+      "category": "Дитяча література",
+      "year": 2018,
+      "source": "https://openlibrary.org/books/OL60416621M",
+      "source_author": "Zoe Sugg"
+    },
+    {
+      "title": "Дівчина онлайн. Соло",
+      "author": "Zoe Sugg; Eiry Miles",
+      "isbn": "9786176798477",
+      "category": "Дитяча література",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL49823903M",
+      "source_author": "Zoe Sugg; Eiry Miles"
+    },
+    {
+      "title": "Чому нації занепадають?",
+      "author": "Дарон Аджемоґлу; Джеймс Робінсон (Daron Acemoglu, James A. Robinson)",
+      "isbn": "9786177279333",
+      "category": "Суспільні науки",
+      "year": 2016,
+      "source": "https://openlibrary.org/books/OL39210838M",
+      "source_author": "Daron Acemoglu; James A. Robinson"
+    },
+    {
+      "title": "Гра в класи",
+      "author": "Хуліо Кортасар (Julio Cortázar)",
+      "isbn": "9789660344303",
+      "category": "Класика",
+      "year": 2008,
+      "source": "https://openlibrary.org/books/OL59587591M",
+      "source_author": "Julio Cortázar"
+    },
+    {
+      "title": "Культура й імперіялізм",
+      "author": "Edward W. Said",
+      "isbn": "9789667679972",
+      "category": "Суспільні науки",
+      "year": 2007,
+      "source": "https://openlibrary.org/books/OL45271212M",
+      "source_author": "Edward W. Said"
+    },
+    {
+      "title": "Над зозулиним гніздом",
+      "author": "Кен Кізі (Ken Kesey)",
+      "isbn": "9786177489008",
+      "category": "Художня література",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL26417662M",
+      "source_author": "Ken Kesey"
+    },
+    {
+      "title": "Судити по совісті",
+      "author": "Браян Стівенсон (Bryan Stevenson)",
+      "isbn": "9786177279722",
+      "category": "Суспільні науки",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL26424714M",
+      "source_author": "Bryan Stevenson"
+    },
+    {
+      "title": "Зелене світло",
+      "author": "Метью Макконехі (Matthew McConaughey)",
+      "isbn": "9789669935939",
+      "category": "Біографії та мемуари",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL37619695M",
+      "source_author": "Matthew McConaughey"
+    },
+    {
+      "title": "Колекціонер",
+      "author": "Джон Фаулз (John Fowles)",
+      "isbn": "9789661492577",
+      "category": "Художня література",
+      "year": 2015,
+      "source": "https://openlibrary.org/books/OL42983480M",
+      "source_author": "John Fowles"
+    },
+    {
+      "title": "Ідеальний хлопець",
+      "author": "Alexis Hall",
+      "isbn": "9786178149314",
+      "category": "Художня література",
+      "year": 2026,
+      "source": "https://openlibrary.org/books/OL61589955M",
+      "source_author": "Alexis Hall"
+    },
+    {
+      "title": "Аеропорт",
+      "author": "Артур Гейлі (Arthur Hailey)",
+      "isbn": "9786171250550",
+      "category": "Художня література",
+      "year": 2018,
+      "source": "https://openlibrary.org/books/OL38563664M",
+      "source_author": "Arthur Hailey"
+    },
+    {
+      "title": "Буде боляче",
+      "author": "Адам Кей (Adam Kay)",
+      "isbn": "9789669820662",
+      "category": "Біографії та мемуари",
+      "year": 2019,
+      "source": "https://openlibrary.org/books/OL44911677M",
+      "source_author": "Adam Kay"
+    },
+    {
+      "title": "Сезон ураганів",
+      "author": "Фернанда Мельчор (Fernanda Melchor)",
+      "isbn": "9786179502910",
+      "category": "Художня література",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL58463959M",
+      "source_author": "Fernanda Melchor"
+    },
+    {
+      "title": "Вступ до теорії: літературознавство і культурологія",
+      "author": "Peter Barry",
+      "isbn": "9789668499869",
+      "category": "Літературознавство",
+      "year": 2008,
+      "source": "https://openlibrary.org/books/OL39225533M",
+      "source_author": "Peter Barry"
+    },
+    {
+      "title": "Різдвяна свинка",
+      "author": "Джоан Ролінґ (J. K. Rowling)",
+      "isbn": "9786175852217",
+      "category": "Дитяча література",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL37739703M",
+      "source_author": "J. K. Rowling"
+    },
+    {
+      "title": "Гойдалка дихання",
+      "author": "Герта Мюллер (Herta Müller)",
+      "isbn": "9789660355026",
+      "category": "Художня література",
+      "year": 2011,
+      "source": "https://openlibrary.org/books/OL50432769M",
+      "source_author": "Herta Müller"
+    },
+    {
+      "title": "Зникнення Стефані Мейлер",
+      "author": "Жоель Діккер (Joël Dicker)",
+      "isbn": "9786176796916",
+      "category": "Художня література",
+      "year": 2019,
+      "source": "https://openlibrary.org/books/OL47304764M",
+      "source_author": "Joël Dicker"
+    },
+    {
+      "title": "Музей безумовної капітуляції",
+      "author": "Dubravka Ugrešić",
+      "isbn": "9786176143079",
+      "category": "Художня література",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL58473315M",
+      "source_author": "Dubravka Ugrešić"
+    },
+    {
+      "title": "Єдина донька",
+      "author": "Guadalupe Nettel",
+      "isbn": "9786179530111",
+      "category": "Художня література",
+      "year": 2023,
+      "source": "https://openlibrary.org/books/OL58358928M",
+      "source_author": "Guadalupe Nettel"
+    },
+    {
+      "title": "Здохни, коханий",
+      "author": "Ariana Harwicz",
+      "isbn": "9789669791368",
+      "category": "Художня література",
+      "year": 2022,
+      "source": "https://openlibrary.org/books/OL58388968M",
+      "source_author": "Ariana Harwicz"
+    },
+    {
+      "title": "Серця трьох",
+      "author": "Джек Лондон (Jack London)",
+      "isbn": "9780880034128",
+      "category": "Художня література",
+      "year": 2022,
+      "source": "https://openlibrary.org/books/OL38230258M",
+      "source_author": "Jack London"
+    },
+    {
+      "title": "Тигролови",
+      "author": "Іван Багряний",
+      "isbn": "9780890008072",
+      "category": "Українська література",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL37328705M",
+      "source_author": "Іван Багряний"
+    },
+    {
+      "title": "Дощило птахами",
+      "author": "Жослін Сосьє (Jocelyne Saucier)",
+      "isbn": "9786177192595",
+      "category": "Художня література",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL61527830M",
+      "source_author": "Jocelyne Saucier"
+    },
+    {
+      "title": "Історія греків",
+      "author": "Індро Монтанеллі (Indro Montanelli)",
+      "isbn": "9789667007928",
+      "category": "Історія",
+      "year": 2010,
+      "source": "https://openlibrary.org/books/OL36692085M",
+      "source_author": "Indro Montanelli"
+    },
+    {
+      "title": "Мова пророків",
+      "author": "St. John, Robert; Robert St. John",
+      "isbn": "9786178277048",
+      "category": "Художня література",
+      "year": 2023,
+      "source": "https://openlibrary.org/books/OL50548096M",
+      "source_author": "St. John, Robert; Robert St. John"
+    },
+    {
+      "title": "Солодка Даруся",
+      "author": "Марія Василівна Матіос",
+      "isbn": "9789667188986",
+      "category": "Українська література",
+      "year": 2004,
+      "source": "https://openlibrary.org/books/OL31652172M",
+      "source_author": "Марія Василівна Матіос"
+    },
+    {
+      "title": "Шахтоємці",
+      "author": "Жослін Сосьє (Jocelyne Saucier)",
+      "isbn": "9786177654222",
+      "category": "Художня література",
+      "year": 2019,
+      "source": "https://openlibrary.org/books/OL61527899M",
+      "source_author": "Jocelyne Saucier"
+    },
+    {
+      "title": "Малюк кенгуру",
+      "author": "Ґвідо ван Генехтен (Guido van Genechten)",
+      "isbn": "9781605379326",
+      "category": "Дитяча література",
+      "year": 2023,
+      "source": "https://openlibrary.org/books/OL39443530M",
+      "source_author": "Guido van Genechten"
+    },
+    {
+      "title": "Шлях до рабства",
+      "author": "Фрідріх фон Гаєк (Friedrich A. von Hayek)",
+      "isbn": "9786177863884",
+      "category": "Суспільні науки",
+      "year": 2022,
+      "source": "https://openlibrary.org/books/OL50521998M",
+      "source_author": "Friedrich A. von Hayek"
+    },
+    {
+      "title": "Як пасти котів",
+      "author": "Дж. Генк Рейнвотер (J. Hank Rainwater)",
+      "isbn": "9786170961556",
+      "category": "Програмування",
+      "year": 2020,
+      "source": "https://openlibrary.org/books/OL45741733M",
+      "source_author": "J. Hank Rainwater"
+    },
+    {
+      "title": "Анатомія солдата",
+      "author": "Harry Parker",
+      "isbn": "9786170937575",
+      "category": "Художня література",
+      "year": 2017,
+      "source": "https://openlibrary.org/books/OL38563661M",
+      "source_author": "Harry Parker"
+    },
+    {
+      "title": "Метценґерштайн",
+      "author": "Едґар Аллан По (Edgar Allan Poe)",
+      "isbn": "9789665780267",
+      "category": "Класика",
+      "year": 2001,
+      "source": "https://openlibrary.org/books/OL37866115M",
+      "source_author": "Edgar Allan Poe"
+    },
+    {
+      "title": "Відьмак. Останнє бажання. Книга 1",
+      "author": "Анджей Сапковський (Andrzej Sapkowski)",
+      "isbn": "9786171283510",
+      "category": "Фантастика",
+      "year": 2016,
+      "source": "https://openlibrary.org/books/OL47305844M",
+      "source_author": "Andrzej Sapkowski"
+    },
+    {
+      "title": "Спитайте Мієчку",
+      "author": "Євгенія Кузнєцова",
+      "isbn": "9786176798552",
+      "category": "Українська література",
+      "year": 2021,
+      "source": "https://openlibrary.org/books/OL43630373M",
+      "source_author": "Євгенія Кузнєцова"
+    },
+    {
+      "title": "Похорон різуна",
+      "author": "Paweł Smoleński",
+      "isbn": "9789668174278",
+      "category": "Художня література",
+      "year": 2006,
+      "source": "https://openlibrary.org/books/OL57427842M",
+      "source_author": "Paweł Smoleński"
+    },
+    {
+      "title": "Доця",
+      "author": "Тамара Горіха Зерня",
+      "isbn": "9786177792092",
+      "category": "Українська література",
+      "year": 2019,
+      "source": "https://openlibrary.org/books/OL49660991M",
+      "source_author": "Тамара Горіха Зерня"
+    },
+    {
+      "title": "Йорґен+Анна=Любов",
+      "author": "Віґдіс Йорт (Vigdis Hjorth)",
+      "isbn": "9786176790891",
+      "category": "Дитяча література",
+      "year": 2014,
+      "source": "https://openlibrary.org/books/OL58454549M",
+      "source_author": "Vigdis Hjorth"
+    },
+    {
+      "title": "Граматика англійської мови. Збірник вправ",
+      "author": "Т. В. Барановська",
+      "isbn": "9789665090663",
+      "category": "Вивчення мов",
+      "year": 2013,
+      "source": "https://openlibrary.org/books/OL36676528M",
+      "source_author": "Т. В. Барановська"
+    },
+    {
+      "title": "Московська отрута",
+      "author": "Дмитро Донцов",
+      "isbn": "9789661513050",
+      "category": "Суспільні науки",
+      "year": 2009,
+      "source": "https://openlibrary.org/books/OL25184218M",
+      "source_author": "Дмитро Донцов"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+libflow-prototype/data/
+libflow-prototype/.npm-cache/
+libflow-prototype/.test-*/
+*.log
+
+# Coursework sources, local reports, and temporary files.
+/*.docx
+/*.pdf
+/*.drawio
+/AGENTS.md
+/План_розробки_LibFlow.md
+/tmp/
+/docs/*
+!/docs/BACKEND.md
+!/docs/data/
+/docs/data/*
+!/docs/data/demo-books-2026-11-08.json
+/libflow-prototype/scripts/oracle-backup-monitor.ps1
+
+# Local credentials, mail, databases, and backups.
+*.key
+*.pem
+*.pfx
+*.eml
+*.sqlite*
+*.jsonl.gz
+client_secret*.json

@@ -1,0 +1,26 @@
+{
+  "name": "libflow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LibFlow: library API, PostgreSQL, authenticated web application",
+  "engines": {
+    "node": ">=24.7.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "setup": "node cli.mjs setup",
+    "backup": "node cli.mjs backup",
+    "restore": "node cli.mjs restore",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "check": "node --check server.mjs && node --check auth.mjs && node --check public/app.js && node --check public/views.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.15",
+    "nodemailer": "^10.3.1",
+    "openid-client": "^6.8.9",
+    "pg": "^8.23.1",
+    "proper-lockfile": "^4.1.2",
+    "sharp": "^0.35.5"
+  }
+}
