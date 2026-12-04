@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {Database} from '../database.mjs';
 import {FrontendLibrary} from '../frontend-library.mjs';
 import {removeUnillustrated} from '../scripts/remove-unillustrated.mjs';
+import {fixtureDatabaseOptions} from './test-database.mjs';
 
-test('cleanup removes only unchanged demo records without reader history and rolls back on conflicts',async()=>{
- const db=await Database.open({databaseUrl:process.env.TEST_DATABASE_URL,dataDir:':memory:'});
+test('cleanup removes only unchanged demo records without reader history and rolls back on conflicts',async t=>{
+ const db=await Database.open(await fixtureDatabaseOptions(t));
  try{
   await new FrontendLibrary(db).initialize();
   await db.run('INSERT INTO users(id,name,role) VALUES(?,?,?)',1,'Тест','reader');

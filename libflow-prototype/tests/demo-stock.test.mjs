@@ -5,10 +5,11 @@ import {Database} from '../database.mjs';
 import {FrontendLibrary} from '../frontend-library.mjs';
 import {importDemoBooks} from '../scripts/import-demo-books.mjs';
 import {stockDemoBooks} from '../scripts/stock-demo-books.mjs';
+import {fixtureDatabaseOptions} from './test-database.mjs';
 
-test('demo stock is additive, bounded, repeatable, and rolls back on changed identity',async()=>{
+test('demo stock is additive, bounded, repeatable, and rolls back on changed identity',async t=>{
  const doc=JSON.parse(await readFile(new URL('../../docs/data/demo-books-2026-11-08.json',import.meta.url),'utf8'));
- const db=await Database.open({databaseUrl:process.env.TEST_DATABASE_URL,dataDir:':memory:'});
+ const db=await Database.open(await fixtureDatabaseOptions(t));
  try{
   const library=new FrontendLibrary(db);await library.initialize();
   const original=await db.run('INSERT INTO books(title,author,isbn,category,color) VALUES(?,?,?,?,?)','Власна книга','Автор','9780000000000','Інше','#fff');

@@ -5,10 +5,11 @@ import {Database} from '../database.mjs';
 import {FrontendLibrary} from '../frontend-library.mjs';
 import {catalog} from '../queries.mjs';
 import {importDemoBooks} from '../scripts/import-demo-books.mjs';
+import {fixtureDatabaseOptions} from './test-database.mjs';
 
-test('demo catalog import is additive, searchable, idempotent, and creates no physical copies',async()=>{
+test('demo catalog import is additive, searchable, idempotent, and creates no physical copies',async t=>{
  const document=JSON.parse(await readFile(new URL('../../docs/data/demo-books-2026-11-08.json',import.meta.url),'utf8'));
- const db=await Database.open({databaseUrl:process.env.TEST_DATABASE_URL,dataDir:':memory:'});
+ const db=await Database.open(await fixtureDatabaseOptions(t));
  try{
   const library=new FrontendLibrary(db);await library.initialize();
   const first=document.books[0];

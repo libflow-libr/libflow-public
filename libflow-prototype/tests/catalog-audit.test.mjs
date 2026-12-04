@@ -4,9 +4,10 @@ import sharp from 'sharp';
 import {Database} from '../database.mjs';
 import {FrontendLibrary} from '../frontend-library.mjs';
 import {auditCatalog} from '../scripts/audit-catalog-2026-11-08.mjs';
+import {fixtureDatabaseOptions} from './test-database.mjs';
 
-test('catalog corrections preserve existing copies and reject removal with dependencies',async()=>{
- const db=await Database.open({databaseUrl:process.env.TEST_DATABASE_URL,dataDir:':memory:'});
+test('catalog corrections preserve existing copies and reject removal with dependencies',async t=>{
+ const db=await Database.open(await fixtureDatabaseOptions(t));
  try{
   const lib=new FrontendLibrary(db);await lib.initialize();
   await db.run('INSERT INTO books(id,title,author,isbn,category,color) VALUES(?,?,?,?,?,?)',2,'Білий Попіл','Гай річі','9789660601925','Детектив','#fff');
