@@ -2,14 +2,16 @@ import {argon2, randomBytes, createHash, timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import * as oidc from 'openid-client';
 import {LibraryError} from './library.mjs';
+import {normalizePhone,phoneError} from './public/phone.js';
 const derive=promisify(argon2);
 export const token=()=>randomBytes(32).toString('base64url');
 export const digest=value=>createHash('sha256').update(String(value)).digest('hex');
 export const normalizeEmail=value=>String(value??'').trim().toLowerCase();
 export function contact(data,{phoneRequired=true}={}){
- const name=String(data.name??'').trim(),email=normalizeEmail(data.email),phone=String(data.phone??'').replace(/[\s()-]/g,'').replace(/^00/,'+');
- if(name.length<2||name.length>100||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||((phoneRequired||phone)&&!/^\+?\d{10,15}$/.test(phone)))throw new LibraryError('Перевірте ім’я, email та телефон (10–15 цифр).',400);
- return {name,email,phone:phone ? '+'+phone.replace(/^\+/,'') : null};
+ const name=String(data.name??'').trim(),email=normalizeEmail(data.email),phone=normalizePhone(data.phone);
+ if(name.length<2||name.length>100||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new LibraryError('Перевірте ім’я та email.',400);
+ if(phone===null||(phoneRequired&&!phone))throw new LibraryError(phoneError,400);
+ return {name,email,phone:phone||null};
 }
 let hashing=0;
 async function hashBytes(password,salt){
@@ -38,9 +40,12 @@ export class Auth {
   const row=await this.db.one(`INSERT INTO rate_limits(key,hits,reset_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN rate_limits.reset_at<=? THEN 1 ELSE rate_limits.hits+1 END,reset_at=CASE WHEN rate_limits.reset_at<=? THEN excluded.reset_at ELSE rate_limits.reset_at END RETURNING hits`,hashed,now+window,now,now);
   if(row.hits>max)throw new LibraryError('Забагато спроб. Повторіть пізніше.',429);
  }
- async session(raw){
+ async session(raw,{lock=false}={}){
   if(!raw)return null;
-  return this.db.one(`SELECT s.*,u.name,u.role,p.email,p.phone,a.email_verified,a.password_hash IS NOT NULL AS has_password FROM sessions s LEFT JOIN users u ON u.id=s.user_id LEFT JOIN profiles p ON p.user_id=u.id LEFT JOIN accounts a ON a.user_id=u.id WHERE s.token_hash=? AND s.expires_at>?`,digest(raw),this.clock());
+  return this.db.one(`SELECT s.*,u.name,u.role,p.email,p.phone,a.email_verified,a.password_hash IS NOT NULL AS has_password,
+    EXISTS (SELECT 1 FROM oauth_identities i WHERE i.user_id=s.user_id) AS google_linked
+    FROM sessions s LEFT JOIN users u ON u.id=s.user_id LEFT JOIN profiles p ON p.user_id=u.id LEFT JOIN accounts a ON a.user_id=u.id
+    WHERE s.token_hash=? AND s.expires_at>?${lock?' FOR UPDATE OF s':''}`,digest(raw),this.clock());
  }
  async newSession(userId=null,previous){
   const raw=token(),csrf=token(),now=this.clock();
@@ -183,31 +188,69 @@ export class Auth {
   this.oidcConfig??=await oidc.discovery(new URL('https://accounts.google.com'),this.googleClientId,this.googleClientSecret);
   return this.oidcConfig;
  }
- async googleStart(){
+ async googleLinkStart(session,currentPassword){
+  const id=this.requireActive(session);
+  if(session.role!=='reader')throw new LibraryError('Прив’язка Google доступна для профілю читача.',403);
+  if(session.google_linked)throw new LibraryError('Google-акаунт уже прив’язано до цього профілю.',409);
+  await this.limited(`google-link:${id}`,5);
+  const account=await this.db.one('SELECT password_hash FROM accounts WHERE user_id=?',id);
+  if(!await checkPassword(currentPassword,account?.password_hash))throw new LibraryError('Поточний пароль неправильний.',403);
+  return this.googleStart(session.token_hash);
+ }
+ async googleStart(linkSessionHash=null){
   const config=await this.googleConfig(),state=token(),nonce=token(),verifier=oidc.randomPKCECodeVerifier();
-  await this.db.run('INSERT INTO oauth_flows VALUES(?,?,?,?)',digest(state),verifier,nonce,this.clock()+600000);
   const url=oidc.buildAuthorizationUrl(config,{redirect_uri:this.origin+'/api/auth/google/callback',scope:'openid email profile',response_type:'code',code_challenge:await oidc.calculatePKCECodeChallenge(verifier),code_challenge_method:'S256',state,nonce});
+  if(linkSessionHash)url.searchParams.set('prompt','select_account');
+  const values=[digest(state),verifier,nonce,this.clock()+600000];
+  if(linkSessionHash){
+   const flow=await this.db.one(`INSERT INTO oauth_flows(state_hash,verifier,nonce,expires_at,link_session_hash)
+     SELECT ?,?,?,?,token_hash FROM sessions WHERE token_hash=? AND expires_at>? RETURNING state_hash`,...values,linkSessionHash,this.clock());
+   if(!flow)throw new LibraryError('Сеанс завершився. Увійдіть до профілю знову.',401);
+  }else await this.db.run('INSERT INTO oauth_flows(state_hash,verifier,nonce,expires_at) VALUES(?,?,?,?)',...values);
   return {state,url:String(url)};
  }
- async googleCallback(url,cookie){
+ async googleCallback(url,cookie,raw){
   const state=url.searchParams.get('state');
   if(!state||state!==cookie)throw new LibraryError('Сеанс Google-входу недійсний. Почніть знову.',400);
   const flow=await this.db.transaction(async()=>{
    const f=await this.db.one('DELETE FROM oauth_flows WHERE state_hash=? AND expires_at>? RETURNING *',digest(state),this.clock());
    if(!f)throw new LibraryError('Сеанс Google-входу завершився.',400);return f;
   });
+  if(!flow.link_session_hash)return {userId:await this.googleIdentity(await this.googleClaims(url,flow,state))};
+  if(!raw||digest(raw)!==flow.link_session_hash)return {linkStatus:'expired'};
+  if(url.searchParams.get('error')==='access_denied')return {linkStatus:'cancelled'};
+  let claims;
+  try{claims=await this.googleClaims(url,flow,state);}
+  catch{return {linkStatus:'failed'};}
+  return {linkStatus:await this.linkGoogleIdentity(raw,claims)};
+ }
+ async googleClaims(url,flow,state){
   const config=await this.googleConfig();
   const tokens=await oidc.authorizationCodeGrant(config,url,{pkceCodeVerifier:flow.verifier,expectedState:state,expectedNonce:flow.nonce,idTokenExpected:true});
-  const claims=tokens.claims();
-  return this.googleIdentity(claims);
+  return tokens.claims();
+ }
+ async linkGoogleIdentity(raw,claims){
+  if(!claims?.sub||claims.email_verified!==true)return 'email-unverified';
+  return this.db.transaction(async()=>{
+   const session=await this.session(raw,{lock:true});
+   if(session?.role!=='reader'||!session.email_verified||!session.phone||!session.has_password)return 'expired';
+   if(normalizeEmail(claims.email)!==session.email)return 'email-mismatch';
+   const linked=await this.db.one('INSERT INTO oauth_identities(subject,user_id) VALUES(?,?) ON CONFLICT DO NOTHING RETURNING user_id',claims.sub,session.user_id);
+   if(!linked){
+    const existing=await this.db.one('SELECT user_id FROM oauth_identities WHERE subject=?',claims.sub);
+    return existing?.user_id===session.user_id?'linked':'conflict';
+   }
+   await this.audit(session.user_id,'Прив’язано Google-акаунт');
+   return 'linked';
+  });
  }
  async googleIdentity(claims){
   if(!claims?.sub||claims.email_verified!==true)throw new LibraryError('Google не підтвердив email.',403);
-  const p=contact({name:claims.name??claims.email,email:claims.email},{phoneRequired:false});
   return this.db.transaction(async()=>{
    const known=await this.db.one('SELECT user_id FROM oauth_identities WHERE subject=?',claims.sub);
    if(known)return known.user_id;
-   if(await this.db.one('SELECT user_id FROM profiles WHERE email=?',p.email))throw new LibraryError('Цей email уже зареєстровано. Увійдіть паролем або відновіть доступ.',409);
+   const p=contact({name:claims.name??claims.email,email:claims.email},{phoneRequired:false});
+   if(await this.db.one('SELECT user_id FROM profiles WHERE email=?',p.email))throw new LibraryError('Цей email уже зареєстровано. Увійдіть паролем або відновіть доступ і прив’яжіть Google у профілі читача.',409);
    const id=(await this.db.run("INSERT INTO users(name,role) VALUES(?,'reader')",p.name)).lastInsertRowid;
    await this.db.run('INSERT INTO profiles VALUES(?,?,NULL)',id,p.email);
    await this.db.run('INSERT INTO accounts(user_id,email_verified) VALUES(?,true)',id);

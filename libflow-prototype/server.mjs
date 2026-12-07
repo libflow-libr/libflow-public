@@ -15,7 +15,7 @@ import {positiveId,staffCopies,staffReaderDetail,staffReaders,staffState,staffVi
 import {thumbnail} from './covers.mjs';
 import {scheduledBackup} from './backup.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
-const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/views.js':['views.js','text/javascript'],'/ui.js':['ui.js','text/javascript'],'/api.js':['api.js','text/javascript'],'/style.css':['style.css','text/css']};
+const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/views.js':['views.js','text/javascript'],'/ui.js':['ui.js','text/javascript'],'/api.js':['api.js','text/javascript'],'/phone.js':['phone.js','text/javascript'],'/style.css':['style.css','text/css']};
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 function cookies(req){return Object.fromEntries((req.headers.cookie??'').split(';').map(v=>v.trim().split(/=(.*)/s).slice(0,2)));}
 async function body(req){
@@ -61,8 +61,8 @@ export async function createApplication(options={}){
    }
   }
   state.categories=(await db.all('SELECT name FROM categories ORDER BY name')).map(b=>b.name);
-  state.account=session?.user_id?{id:session.user_id,name:session.name,email:session.email,phone:session.phone,verified:session.email_verified,complete:!!active,hasPassword:session.has_password}:null;
-  state.auth={csrf:session?.csrf,googleEnabled:!!config.googleClientId,localMail:config.mailMode==='file'};delete state.demoUsers;return state;
+  state.account=session?.user_id?{id:session.user_id,name:session.name,email:session.email,phone:session.phone,verified:session.email_verified,complete:!!active,hasPassword:session.has_password,googleLinked:session.google_linked}:null;
+  state.auth={csrf:session?.csrf,googleEnabled:!!(config.googleClientId&&config.googleClientSecret),localMail:config.mailMode==='file'};delete state.demoUsers;return state;
  },readOnly);
  const publish=async()=>{
   const revision=await db.revision();if(revision===lastRevision)return;lastRevision=revision;
@@ -143,8 +143,21 @@ export async function createApplication(options={}){
     res.writeHead(302,{Location:g.url,'Set-Cookie':cookie('libflow_oidc',g.state,600),'Cache-Control':'no-store'});return res.end();
    }
    if(req.method==='GET'&&path==='/api/auth/google/callback'){
-    const id=await auth.googleCallback(url,cookies(req).libflow_oidc),s=await auth.newSession(id,raw);
-    res.writeHead(303,{Location:'/#/complete','Set-Cookie':[cookie(cookieName,s.raw,86400),cookie('libflow_oidc','',0)],'Cache-Control':'no-store'});return res.end();
+    let result;
+    try{result=await auth.googleCallback(url,cookies(req).libflow_oidc,raw);}
+    catch(error){
+     if(!(error instanceof LibraryError)||error.status!==409)throw error;
+     res.writeHead(303,{Location:'/#/login?googleLink=email-in-use','Set-Cookie':cookie('libflow_oidc','',0),'Cache-Control':'no-store'});return res.end();
+    }
+    if(result.linkStatus){
+     const destination=result.linkStatus==='expired'?'login':'profile';
+     const query=result.linkStatus==='linked'?'':'?'+new URLSearchParams({googleLink:result.linkStatus});
+     res.writeHead(303,{Location:'/#/'+destination+query,'Set-Cookie':cookie('libflow_oidc','',0),'Cache-Control':'no-store'});return res.end();
+    }
+    const s=await auth.newSession(result.userId,raw);
+    const account=await auth.session(s.raw);
+    const destination=account?.email_verified&&account.phone?'catalog':'complete';
+    res.writeHead(303,{Location:'/#/'+destination,'Set-Cookie':[cookie(cookieName,s.raw,86400),cookie('libflow_oidc','',0)],'Cache-Control':'no-store'});return res.end();
    }
    if(req.method==='POST'){
     const expected=new Set([config.origin]);if(!config.production)expected.add(`http://${req.headers.host}`);
@@ -154,6 +167,10 @@ export async function createApplication(options={}){
     if(path.startsWith('/api/auth/')){
      const action=path.slice('/api/auth/'.length);let message='Зміни збережено.',newId,logout=false;
      await auth.limited(`auth:${clientIp}:${action}`,action==='login'?30:12);
+     if(action==='google/link'){
+      const g=await auth.googleLinkStart(session,data.currentPassword);
+      res.setHeader('Set-Cookie',cookie('libflow_oidc',g.state,600));return json(res,200,{url:g.url});
+     }
      if(action==='delete-account'&&session?.user_id)await auth.limited(`delete-account:${session.user_id}`,5);
      if(['login','forgot','resend'].includes(action))await auth.limited(`${action}:email:${digest(String(data.email??'').toLowerCase())}`,action==='login'?10:5);
      if(action==='register'){newId=await auth.register(data);message='Обліковий запис створено. Підтвердіть email за посиланням у листі.';}

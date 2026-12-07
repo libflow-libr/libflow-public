@@ -35,6 +35,7 @@
 | POST `/api/auth/forgot`, `/reset`, `/password` | Відновлення/зміна пароля; відкликання всіх сеансів |
 | POST `/api/auth/profile` | Власні контакти/телефон після Google; бібліотекар може оновити контакти читача |
 | GET `/api/auth/google`, `/callback` | OIDC code flow, PKCE, state, nonce, контроль provider subject |
+| POST `/api/auth/google/link` | Початок прив’язки Google. Потрібні активний профіль читача, пароль і CSRF. Повертає URL Google. |
 | POST `/api/action` | reserve, cancel, issue, return, renew, wishlist, read, profile, book, withdraw, settings |
 | GET `/api/events` | SSE change, session required, персональних даних у події немає |
 | GET `/api/reports` | Бібліотекар; включний from/to за часовим поясом бібліотеки |
@@ -48,7 +49,7 @@
 
 SMTP: `smtps://USER:PASSWORD@HOST:465` або SMTP із STARTTLS; спеціальні символи логіна/пароля потрібно URL-encode. Налаштуйте дозволеного відправника MAIL_FROM у свого провайдера. Сервер не вимикає перевірку TLS. Локальний `MAIL_MODE=file` зберігає .eml у data/mail і не доступний при зовнішньому host/origin.
 
-Google: власний OAuth client type Web application, authorized redirect `https://YOUR_DOMAIN/api/auth/google/callback`; локальний callback — `http://127.0.0.1:3000/api/auth/google/callback`. Додайте дозволені origins і тестових користувачів згідно з налаштуваннями Google-проєкту. Облікові записи з однаковим email не об’єднуються: для наявного парольного профілю слід увійти паролем/відновити доступ. Google-профіль без телефону бачить завершення реєстрації.
+Google: власний OAuth client type Web application, authorized redirect `https://YOUR_DOMAIN/api/auth/google/callback`; локальний callback — `http://127.0.0.1:3000/api/auth/google/callback`. Додайте дозволені origins і тестових користувачів згідно з налаштуваннями Google-проєкту. У наявному активному профілі читача натисніть «Прив’язати Google», підтвердьте пароль і виберіть Google-акаунт із цією самою підтвердженою адресою. Сервер звіряє сеанс і підтверджену адресу та зберігає `sub` Google разом з ідентифікатором чинного профілю. Якщо вхід через Google виявляє наявну адресу без прив’язки, сторінка входу пропонує виконати ці кроки. Google-профіль без телефону бачить завершення реєстрації.
 
 На стенді Oracle підтверджено надходження листів у Gmail. Google OAuth налаштовано в тестовому режимі, переадресація до Google працює. Перевірку реального входу із заповненням телефону ведуть окремо. [Google OIDC](https://developers.google.com/identity/openid-connect/openid-connect), [openid-client](https://github.com/panva/openid-client).
 

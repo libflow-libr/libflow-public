@@ -2,13 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {randomUUID} from 'node:crypto';
+import {Configuration} from 'openid-client';
 import {createApplication} from '../server.mjs';
 import {page,bookForm} from '../public/views.js';
 import {addDays} from '../library.mjs';
+import {fixtureDatabaseOptions} from './test-database.mjs';
 const password='Library test password 123!';
-async function fixture(t){
+async function fixture(t,options={}){
  const messages=[];
- const app=await createApplication({databasePath:':memory:',seed:true,key:Buffer.alloc(32),backups:false,mailSender:async m=>{messages.push(m);}});
+ const app=await createApplication({databasePath:':memory:',seed:true,key:Buffer.alloc(32),backups:false,mailSender:async m=>{messages.push(m);},...options});
  app.server.listen(0,'127.0.0.1');await once(app.server,'listening');t.after(()=>app.close());
  const base=`http://127.0.0.1:${app.server.address().port}`;
  function browser(){
@@ -34,6 +36,63 @@ async function fixture(t){
  return {app,base,browser,account,tokenFor,activate,admin,messages};
 }
 async function flushMail(app){while(app.mail.running)await new Promise(r=>setTimeout(r,20));await app.mail.deliver();}
+test('Google linking confirms the password and joins the existing reader only after matching verified email',async t=>{
+ const f=await fixture(t,{...await fixtureDatabaseOptions(t),googleClientId:'test-client',googleClientSecret:'test-secret'});
+ const reader=await f.activate(await f.account(71)),other=await f.activate(await f.account(72));
+ const id=reader.state.account.id,email=reader.state.account.email,subject='google-link-test';
+ const auth=f.app.auth;
+ auth.oidcConfig=new Configuration({issuer:'https://accounts.google.com',authorization_endpoint:'https://accounts.google.com/o/oauth2/v2/auth'},auth.googleClientId,auth.googleClientSecret);
+ auth.googleClaims=async url=>{
+  const code=url.searchParams.get('code');
+  if(code==='new-reader')return {sub:'new-reader',email:'new-reader@example.test',email_verified:true};
+  return {sub:subject,email:['mismatch','changed'].includes(code)?other.state.account.email:email,email_verified:code!=='unverified'};
+ };
+ const begin=async b=>{
+  const r=await fetch(f.base+'/api/auth/google/link',{method:'POST',headers:{Cookie:b.cookie,Origin:f.base,'X-CSRF-Token':b.csrf,'Content-Type':'application/json'},body:JSON.stringify({currentPassword:password})});
+  assert.equal(r.status,200);
+  const url=new URL((await r.json()).url);
+  assert.equal(url.hostname,'accounts.google.com');assert.equal(url.searchParams.get('prompt'),'select_account');
+  return {state:url.searchParams.get('state'),cookie:r.headers.getSetCookie()[0].split(';')[0]};
+ };
+ const finish=(flow,b,parameters)=>fetch(f.base+'/api/auth/google/callback?'+new URLSearchParams({state:flow.state,...parameters}),{redirect:'manual',headers:{Cookie:[b?.cookie,flow.cookie].filter(Boolean).join('; ')}});
+ const login=async(code='matched')=>{
+  const r=await fetch(f.base+'/api/auth/google',{redirect:'manual'});
+  assert.equal(r.status,302);
+  return finish({state:new URL(r.headers.get('location')).searchParams.get('state'),cookie:r.headers.getSetCookie()[0].split(';')[0]},null,{code});
+ };
+
+ assert.equal((await reader.auth('google/link',{currentPassword:'wrong password'})).status,403);
+ assert.equal((await reader.request('/api/auth/google/link',{currentPassword:password},{'X-CSRF-Token':''})).status,403);
+ const guest=f.browser();await guest.request('/api/state');
+ assert.equal((await guest.auth('google/link',{currentPassword:password})).status,401);
+ assert.equal((await login()).headers.get('location'),'/#/login?googleLink=email-in-use');
+ assert.equal((await finish(await begin(reader),reader,{code:'mismatch'})).headers.get('location'),'/#/profile?googleLink=email-mismatch');
+ assert.equal((await finish(await begin(other),other,{code:'unverified'})).headers.get('location'),'/#/profile?googleLink=email-unverified');
+ assert.equal((await finish(await begin(reader),reader,{error:'access_denied'})).headers.get('location'),'/#/profile?googleLink=cancelled');
+ assert.equal((await finish(await begin(reader),other,{code:'matched'})).headers.get('location'),'/#/login?googleLink=expired');
+ assert.equal((await reader.action('wishlist',{bookId:2})).status,200);
+ const before=(await reader.request('/api/state')).data;
+ assert.equal(before.account.googleLinked,false);
+ assert.match(page(before,'profile',new URLSearchParams()),/data-action="link-google"/);
+
+ const flow=await begin(reader),result=await finish(flow,reader,{code:'matched'});
+ assert.equal(result.status,303);assert.equal(result.headers.get('location'),'/#/profile');
+ assert.ok(result.headers.getSetCookie().every(cookie=>!cookie.startsWith('libflow=')));
+ assert.equal((await finish(flow,reader,{code:'matched'})).status,400);
+ const after=(await reader.request('/api/state')).data;
+ assert.equal(after.account.googleLinked,true);assert.equal(after.account.id,id);
+ assert.match(page(after,'profile',new URLSearchParams()),/Google-акаунт прив’язано/);
+ assert.doesNotMatch(page(after,'profile',new URLSearchParams()),/data-action="link-google"/);
+ assert.equal((await reader.auth('google/link',{currentPassword:password})).status,409);
+ assert.equal((await finish(await begin(other),other,{code:'changed'})).headers.get('location'),'/#/profile?googleLink=conflict');
+
+ const google=await login('changed');assert.equal(google.status,303);assert.equal(google.headers.get('location'),'/#/catalog');
+ guest.cookie=google.headers.getSetCookie().find(cookie=>cookie.startsWith('libflow=')).split(';')[0];
+ const signedIn=(await guest.request('/api/state')).data;
+ assert.deepEqual(signedIn.account,after.account);assert.deepEqual(signedIn.wishlist,[2]);
+ assert.equal((await guest.auth('login',{email,password})).status,200);
+ assert.equal((await login('new-reader')).headers.get('location'),'/#/complete');
+});
 test('circulation email covers issue, renewal, reservation readiness, reminders, return and skips obsolete holds',async t=>{
  const f=await fixture(t),reader=await f.activate(await f.account(51)),waiting=await f.activate(await f.account(52)),stale=await f.activate(await f.account(53)),admin=await f.admin();
  await flushMail(f.app);f.messages.length=0;
@@ -223,14 +282,26 @@ test('contact email remains unchanged until confirmed; Google needs phone and ne
  const gid=await f.app.auth.googleIdentity({sub:'unique-google',email:'google@example.test',email_verified:true,name:'Google Reader'});
  const s=await f.app.auth.newSession(gid);const google=f.browser();google.cookie='libflow='+s.raw;google.csrf=s.csrf;
  assert.equal((await google.action('reserve',{bookId:2})).status,403);
- await google.auth('profile',{name:'Google Reader',email:'google@example.test',phone:'+380123450006'});
+ const pending=(await google.request('/api/state')).data;
+ const form=page(pending,'complete',new URLSearchParams());
+ assert.match(form,/aria-describedby="auth-form-phone-hint"/);
+ assert.match(form,/10–15 цифр\. Наприклад, \+380 67 123 45 67\./);
+ const profile={name:'Google Reader',email:'google@example.test'};
+ for(const phone of ['+380 12 A34 50 006','123456789','+1234567890123456','( - )']){
+  const result=await google.auth('profile',{...profile,phone});
+  assert.equal(result.status,400);assert.match(result.data.error,/Перевірте номер телефону/);
+ }
+ assert.equal((await google.request('/api/state')).data.account.phone,null);
+ assert.equal((await google.auth('profile',{...profile,phone:'00380 (12) 345-00-06'})).status,200);
+ assert.equal(google.state.account.phone,'+380123450006');
  assert.equal(google.state.account.complete,true);assert.equal((await google.action('reserve',{bookId:2})).status,200);
+ assert.equal((await b.auth('profile',{name:'New name',email:'changed@example.test',phone:'+380 12 345 00 06'})).status,409);
  assert.equal((await f.app.db.one('SELECT password_hash FROM accounts WHERE user_id=?',gid)).password_hash,null);
  assert.notEqual(id,gid);
 });
 test('server catalog, malformed cover, actual image decoding, search escaping and endpoint limits',async t=>{
  const f=await fixture(t),s=await f.admin();
- for(const path of ['/','/app.js','/views.js','/style.css'])assert.equal((await fetch(f.base+path)).status,200);
+ for(const path of ['/','/app.js','/views.js','/phone.js','/style.css'])assert.equal((await fetch(f.base+path)).status,200);
  const page=await s.request('/api/books?search=AAAF&limit=1');assert.equal(page.data.total,1);assert.equal(page.data.items[0].title,'Місто');
  const report=await s.request('/api/reports?from=2020-01-01&to=2030-01-01');assert.equal(report.data.issued,1);assert.equal(report.data.ranking[0].count,1);
  assert.equal((await s.request('/api/reports?from=2026-11-06&to=2026-11-01')).status,400);

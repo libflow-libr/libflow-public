@@ -1,6 +1,7 @@
 import {api,session} from './api.js';
 import {shell,page,bookDetail,bookForm,issueForm,issueBookOptions,issueReaderOptions,copyList,readerDetail,reportData,titles,intervalFields,chooseHeroSlogan,heroCovers} from './views.js';
 import {e,icon,button,date,field,notice} from './ui.js';
+import {normalizePhone,phoneError} from './phone.js';
 
 const $=selector=>document.querySelector(selector);
 let state,requestVersion=0,busy=false,dirty=false,connected=true,modalContext=null,confirmAction=null,coverData,searchTimer,toastTimer,refreshPending=false;
@@ -235,6 +236,9 @@ document.addEventListener('click',async event=>{
  if(!state)return;
  if(action==='switch-user'){switchUser();return;}
  if(action==='logout'){if(await authenticate('logout',{}))navigate('login');return;}
+ if(action==='link-google'){
+  modal(`<h2 id="modal-title">Прив’язати Google</h2><p class="confirm-description">Підтвердьте поточний пароль LibFlow, а потім виберіть Google-акаунт із тією самою підтвердженою поштою.</p><form id="google-link-form" class="form-stack">${field('Поточний пароль','currentPassword','','password','required maxlength="256" autocomplete="current-password"')}<p class="form-error" role="alert"></p><div class="form-actions">${button('Скасувати','close','','secondary')}<button type="submit" class="btn primary">Продовжити з Google</button></div></form>`);return;
+ }
  if(action==='delete-account'){
   if(!state.account?.hasPassword){modal(`<h2 id="modal-title">Встановіть пароль</h2><p class="confirm-description">Для підтвердження видалення облікового запису Google спочатку встановіть пароль через відновлення доступу.</p><div class="form-actions"><a class="btn primary" href="#/forgot">Відновити доступ</a></div>`);return;}
   modal(`<h2 id="modal-title">Видалити обліковий запис?</h2><p class="confirm-description">Дію неможливо скасувати. Активне бронювання буде скасовано, а доступ і контактні дані — видалено. Якщо у вас є книги, спочатку поверніть їх до бібліотеки. Історія обігу залишиться без контактних даних; старі резервні копії зберігаються за графіком.</p><form id="delete-account-form" class="form-stack">${field('Поточний пароль','currentPassword','','password','required autocomplete="current-password"')}<label class="check-field"><input type="checkbox" required>Я розумію, що обліковий запис буде видалено</label><p class="form-error" role="alert"></p><div class="form-actions">${button('Назад','close','','secondary')}<button type="submit" class="btn danger">Видалити обліковий запис</button></div></form>`);return;
@@ -306,6 +310,7 @@ document.addEventListener('click',async event=>{
 
 document.addEventListener('input',event=>{
  if(event.target.matches('form input, form textarea, form select'))dirty=true;
+ if(event.target.matches('input[type="tel"][name="phone"]'))event.target.setCustomValidity('');
  if(event.target.dataset.filter==='search'){clearTimeout(searchTimer);const value=event.target.value;searchTimer=setTimeout(()=>filter('search',value),220);}
  if(event.target.closest('#issue-form')){
   if(['issueReaderSearch','issueBookSearch','issueCopySearch'].includes(event.target.name))filterIssue(event.target);
@@ -328,8 +333,21 @@ document.addEventListener('change',async event=>{
  }
 });
 document.addEventListener('submit',async event=>{
- event.preventDefault();const form=event.target,formId=form.getAttribute('id'),data=Object.fromEntries(new FormData(form));if(!form.reportValidity())return;
+ event.preventDefault();const form=event.target,formId=form.getAttribute('id');if(!form.reportValidity())return;
+ const phone=form.elements.namedItem('phone');
+ if(phone&&!normalizePhone(phone.value)){
+  phone.setCustomValidity(phoneError);phone.reportValidity();return;
+ }
+ const data=Object.fromEntries(new FormData(form));
  if(formId==='confirm-form'){await confirmAction?.(form);return;}
+ if(formId==='google-link-form'){
+  const submit=form.querySelector('button[type="submit"]'),feedback=form.querySelector('.form-error');
+  if(submit.disabled)return;
+  submit.disabled=true;feedback.textContent='';
+  try{location.assign((await api.linkGoogle(data.currentPassword)).url);}
+  catch(error){feedback.textContent=error.message;submit.disabled=false;}
+  return;
+ }
  if(formId==='delete-account-form'){if(await authenticate('delete-account',{currentPassword:data.currentPassword},form))navigate('login');return;}
  if(formId==='profile-form'||formId==='reader-form'){await mutate('profile',data,form);return;}
  if(formId==='issue-form'){

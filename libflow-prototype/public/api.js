@@ -26,6 +26,7 @@ export const api={
  staffReaders:(params)=>request('/api/staff/readers?'+new URLSearchParams(params)),
  staffReader:(id,page)=>request('/api/staff/readers/'+id+'?'+new URLSearchParams({page})),
  staffCopies:(params)=>request('/api/staff/copies?'+new URLSearchParams(params)),
+ linkGoogle:currentPassword=>request('/api/auth/google/link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword})}),
  auth:async(action,data={})=>{const r=await request('/api/auth/'+action+'?'+query(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});validateState(r.state);pending.clear();return r;},
  action:async(action,payload={})=>{
   const body=JSON.stringify({action,payload}),signature=actor+':'+body;

@@ -2495,12 +2495,57 @@
         }
       }
     },
+    "/api/auth/google/link": {
+      "post": {
+        "summary": "Begin linking Google to the current reader profile",
+        "description": "Requires an active reader session, current password, same-origin Origin and CSRF. The OIDC callback requires the same session and the same verified email.",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["currentPassword"],
+                "properties": {"currentPassword": {"type": "string", "format": "password"}}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Google authorization URL and an OIDC state cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["url"],
+                  "properties": {"url": {"type": "string", "format": "uri"}}
+                }
+              }
+            }
+          },
+          "401": {"description": "Reader must sign in"},
+          "403": {"description": "Reader is not eligible or confirmation failed"},
+          "409": {"description": "Google is already linked"},
+          "429": {"description": "Too many attempts"},
+          "503": {"description": "Google not configured"}
+        }
+      }
+    },
     "/api/auth/google/callback": {
       "get": {
         "summary": "Validates OIDC response and one-time browser-bound state. Does not auto-link by email. Missing phone requires profile completion.",
         "responses": {
           "303": {
-            "description": "Redirect to /#/complete"
+            "description": "Redirect to /#/catalog for an active Google reader, /#/complete for an unfinished registration, /#/profile for linking, or /#/login for an existing email or expired linking session"
           },
           "400": {
             "description": "Request rejected",
@@ -2968,7 +3013,10 @@
             "type": [
               "object",
               "null"
-            ]
+            ],
+            "properties": {
+              "googleLinked": {"type": "boolean"}
+            }
           },
           "auth": {
             "type": "object",
@@ -3061,7 +3109,7 @@
           },
           "phone": {
             "type": "string",
-            "description": "Normalized to + and 10–15 digits."
+            "description": "Accepts 10–15 digits with optional spaces, parentheses and hyphens. Normalized to + and digits, with an initial 00 treated as +."
           },
           "password": {
             "type": "string",
@@ -3115,7 +3163,8 @@
             "format": "email"
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "description": "Accepts 10–15 digits with optional spaces, parentheses and hyphens. Normalized to + and digits, with an initial 00 treated as +."
           }
         },
         "required": [
