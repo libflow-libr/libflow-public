@@ -282,7 +282,9 @@ test('contact email remains unchanged until confirmed; Google needs phone and ne
  const gid=await f.app.auth.googleIdentity({sub:'unique-google',email:'google@example.test',email_verified:true,name:'Google Reader'});
  const s=await f.app.auth.newSession(gid);const google=f.browser();google.cookie='libflow='+s.raw;google.csrf=s.csrf;
  assert.equal((await google.action('reserve',{bookId:2})).status,403);
- const pending=(await google.request('/api/state')).data;
+ const pending=(await google.request('/api/state?view=complete&compact=1&limit=0')).data;
+ assert.equal(pending.account.id,gid);assert.equal(pending.actor.role,'guest');
+ assert.deepEqual(pending.books,[]);assert.deepEqual(pending.copies,[]);
  const form=page(pending,'complete',new URLSearchParams());
  assert.match(form,/aria-describedby="auth-form-phone-hint"/);
  assert.match(form,/10–15 цифр\. Наприклад, \+380 67 123 45 67\./);
@@ -292,8 +294,9 @@ test('contact email remains unchanged until confirmed; Google needs phone and ne
   assert.equal(result.status,400);assert.match(result.data.error,/Перевірте номер телефону/);
  }
  assert.equal((await google.request('/api/state')).data.account.phone,null);
- assert.equal((await google.auth('profile',{...profile,phone:'00380 (12) 345-00-06'})).status,200);
+ assert.equal((await google.request('/api/auth/profile?view=complete&compact=1',{...profile,phone:'00380 (12) 345-00-06'})).status,200);
  assert.equal(google.state.account.phone,'+380123450006');
+ assert.equal(google.state.actor.id,gid);assert.deepEqual(google.state.books,[]);
  assert.equal(google.state.account.complete,true);assert.equal((await google.action('reserve',{bookId:2})).status,200);
  assert.equal((await b.auth('profile',{name:'New name',email:'changed@example.test',phone:'+380 12 345 00 06'})).status,409);
  assert.equal((await f.app.db.one('SELECT password_hash FROM accounts WHERE user_id=?',gid)).password_hash,null);
@@ -328,11 +331,20 @@ test('compact catalogue paginates exactly and serves versioned thumbnails and co
  assert.equal(result.data.total,6);assert.deepEqual(result.data.items.map(b=>b.id),[2,1]);assert.equal(result.data.items[1].cover,path);
  const state=(await guest.request('/api/state?sort=newest&page=3&limit=2&compact=1')).data;
  assert.equal(state.books.find(b=>b.id===1).cover,path);
+ const login=(await guest.request('/api/state?view=login&compact=1&limit=0')).data;
+ assert.ok(login.auth.csrf);assert.equal(login.account,null);
+ assert.deepEqual(login.books,[]);assert.deepEqual(login.copies,[]);assert.equal(login.catalog,undefined);
+ const catalogState=(await guest.request('/api/state?view=catalog&compact=1')).data;
+ assert.equal(catalogState.catalog.total,6);assert.ok(catalogState.books.length>0);
  const image=await fetch(f.base+path);
  assert.equal(image.status,200);assert.equal(image.headers.get('content-type'),'image/webp');assert.match(image.headers.get('cache-control'),/immutable/);
  const metadata=await sharp(Buffer.from(await image.arrayBuffer())).metadata();
  assert.deepEqual([metadata.width,metadata.height],[360,540]);
  assert.equal((await fetch(f.base+path,{headers:{'If-None-Match':image.headers.get('etag')}})).status,304);
+ const card=await fetch(f.base+path+'&size=card',{headers:{'If-None-Match':image.headers.get('etag')}});
+ assert.equal(card.status,200);assert.notEqual(card.headers.get('etag'),image.headers.get('etag'));
+ const cardSize=await sharp(Buffer.from(await card.arrayBuffer())).metadata();
+ assert.deepEqual([cardSize.width,cardSize.height],[180,270]);
  await db.run('UPDATE book_details SET cover=? WHERE book_id=1',await webp('#22a'));
  assert.notEqual((await guest.request('/api/books/1?compact=1')).data.cover,path);
  assert.equal((await fetch(f.base+path)).status,404);

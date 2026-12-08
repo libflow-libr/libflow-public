@@ -11,11 +11,12 @@ import {AccountMail} from './mail.mjs';
 import {configuration} from './config.mjs';
 import {importSqlite} from './import-sqlite.mjs';
 import {bookCount,catalog,catalogRevision,coverImage,heroBooks,report,stockCounts} from './queries.mjs';
-import {positiveId,staffCopies,staffReaderDetail,staffReaders,staffState,staffViews} from './staff-queries.mjs';
+import {positiveId,staffCopies,staffReaderDetail,staffReaders,staffState,staffViews,workspaceState} from './staff-queries.mjs';
 import {thumbnail} from './covers.mjs';
 import {scheduledBackup} from './backup.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
 const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/views.js':['views.js','text/javascript'],'/ui.js':['ui.js','text/javascript'],'/api.js':['api.js','text/javascript'],'/phone.js':['phone.js','text/javascript'],'/style.css':['style.css','text/css']};
+const authViews=new Set(['login','register','registration-pending','forgot','verify','reset','password','complete']);
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 function cookies(req){return Object.fromEntries((req.headers.cookie??'').split(';').map(v=>v.trim().split(/=(.*)/s).slice(0,2)));}
 async function body(req){
@@ -40,9 +41,16 @@ export async function createApplication(options={}){
  const snapshot=async (raw,q=new URLSearchParams(),requireSession=false)=>db.transaction(async()=>{
   const session=await auth.session(raw),active=session?.user_id&&session.email_verified&&session.phone;
   if(!session&&requireSession)return null;
-  const revision=await catalogRevision(db);
+  const view=q.get('view'),compact=q.get('compact')==='1';
+  const authView=compact&&authViews.has(view);
+  const revision=authView?null:await catalogRevision(db);
   let state;
-  if(active&&session.role==='librarian'&&q.has('view')){
+  if(authView){
+   const actor=active?{id:session.user_id,name:session.name,role:session.role}:{id:0,name:'Гість',role:'guest'};
+   state=await workspaceState(library,actor,view);
+   if(actor.role==='reader')state.unreadNotifications=(await db.one(`SELECT count(*) AS n FROM notifications n
+     WHERE n.user_id=? AND NOT EXISTS(SELECT 1 FROM notification_reads r WHERE r.notification_id=n.id)`,actor.id)).n;
+  }else if(active&&session.role==='librarian'&&q.has('view')){
    const selected=new URLSearchParams(q);
    if(!staffViews.has(selected.get('view')))selected.set('view','profile');
    state=await staffState(library,session,selected,revision);
@@ -52,7 +60,7 @@ export async function createApplication(options={}){
     const related=active?await db.all(`SELECT book_id FROM wishlist WHERE user_id=? UNION SELECT c.book_id FROM loans l JOIN copies c ON c.id=l.copy_id WHERE l.user_id=? UNION SELECT book_id FROM reservations WHERE user_id=? AND status IN ('waiting','ready_for_pickup')`,session.user_id,session.user_id,session.user_id):[];
     ids=[...new Set([...page.items.map(b=>b.id),...related.map(b=>b.book_id)])];
    }
-   state=await library.state(active?session.user_id:0,ids,{compact:q.get('compact')==='1',items:page.items});
+   state=await library.state(active?session.user_id:0,ids,{compact,items:page.items});
    state.catalog=page;
    state.totals.books=await bookCount(db,revision);
    if(ids!==null){
@@ -60,7 +68,7 @@ export async function createApplication(options={}){
     state.totals.available=stock.copies-stock.unavailable;
    }
   }
-  state.categories=(await db.all('SELECT name FROM categories ORDER BY name')).map(b=>b.name);
+  state.categories=authView?[]:(await db.all('SELECT name FROM categories ORDER BY name')).map(b=>b.name);
   state.account=session?.user_id?{id:session.user_id,name:session.name,email:session.email,phone:session.phone,verified:session.email_verified,complete:!!active,hasPassword:session.has_password,googleLinked:session.google_linked}:null;
   state.auth={csrf:session?.csrf,googleEnabled:!!(config.googleClientId&&config.googleClientSecret),localMail:config.mailMode==='file'};delete state.demoUsers;return state;
  },readOnly);
@@ -97,10 +105,11 @@ export async function createApplication(options={}){
     const id=Number(coverPath[1]);
     const cover=id>0&&id<=2147483647?await coverImage(db,id):null;
     if(!cover||url.searchParams.get('v')!==cover.version)throw new LibraryError('Обкладинку не знайдено.',404);
-    const headers={'Cache-Control':'public, max-age=31536000, immutable',ETag:`"webp-1-${cover.version}"`};
+    const card=url.searchParams.get('size')==='card';
+    const headers={'Cache-Control':'public, max-age=31536000, immutable',ETag:`"webp-${card?'card-1':'1'}-${cover.version}"`};
     if(req.headers['if-none-match']===headers.ETag){res.writeHead(304,headers);return res.end();}
     let image;
-    try{image=await thumbnail(cover.bytes);}catch{throw new LibraryError('Обкладинку не знайдено.',404);}
+    try{image=await thumbnail(cover.bytes,{card});}catch{throw new LibraryError('Обкладинку не знайдено.',404);}
     res.writeHead(200,{...headers,'Content-Type':'image/webp','Content-Length':image.length});return res.end(image);
    }
    if(req.method==='GET'&&/^\/api\/books\/\d+$/.test(path)){

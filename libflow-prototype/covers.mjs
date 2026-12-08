@@ -1,8 +1,8 @@
 import sharp from 'sharp';
 import {LibraryError} from './library.mjs';
-export function thumbnail(bytes){
+export function thumbnail(bytes,{card=false}={}){
  return sharp(bytes,{limitInputPixels:24000000,failOn:'warning'})
-  .resize({width:360,height:540,fit:'inside',withoutEnlargement:true})
+  .resize({width:card?180:360,height:card?270:540,fit:'inside',withoutEnlargement:true})
   .webp({quality:76}).toBuffer();
 }
 export async function validateCover(value){

@@ -79,17 +79,23 @@ export async function staffCopies(db,q){
  return paginate(db,q,copyFields+' WHERE '+conditions.join(' AND ')+' ORDER BY c.id',params);
 }
 
-export async function staffState(library,session,q,revision){
- const db=library.db,view=q.get('view'),term=searchTerm(q),tab=q.get('tab');
+export async function workspaceState(library,actor,view){
  const settings=await library.settings(),time=libraryDate(library,settings);
  const days=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
- const profile={id:session.user_id,name:session.name,role:session.role,email:session.email,phone:session.phone};
- const state={workspace:view,actor:{id:profile.id,name:profile.name,role:profile.role},profile,settings,...time,
+ return {workspace:view,actor,settings,...time,
   books:[],copies:[],loans:[],reservations:[],readers:[],audit:[],notifications:[],wishlist:[],totals:{books:0,copies:0,available:0,loans:0},
   scheduleLabel: settings.weeklyHours
    ? settings.weekdays.map(day=>`${days[day]} ${settings.weeklyHours[day]?.map(v=>v.start+'–'+v.end).join(', ')??''}`).join(' · ')
    : settings.weekdays.length?`${settings.weekdays.map(day=>days[day]).join(', ')} · до ${settings.closeTime}`:'Графік ще не налаштовано',
  };
+}
+
+export async function staffState(library,session,q,revision){
+ const db=library.db,view=q.get('view'),term=searchTerm(q),tab=q.get('tab');
+ const actor={id:session.user_id,name:session.name,role:session.role};
+ const state=await workspaceState(library,actor,view);
+ const {now,today}=state;
+ state.profile={...actor,email:session.email,phone:session.phone};
 
  if(view==='catalog'||view==='inventory'){
   const query=new URLSearchParams(q);
@@ -102,19 +108,19 @@ export async function staffState(library,session,q,revision){
   state.totals={...state.totals,books:await bookCount(db,revision),copies:stock.copies-stock.withdrawn,available:stock.copies-stock.unavailable};
  }
  if(view==='dashboard'){
-  state.loans=overdue(await db.all(loanFields+' WHERE l.returned_at IS NULL ORDER BY l.id DESC LIMIT 5'),time.today);
+  state.loans=overdue(await db.all(loanFields+' WHERE l.returned_at IS NULL ORDER BY l.id DESC LIMIT 5'),today);
   state.audit=await db.all('SELECT a.*,u.name AS actor_name FROM audit a LEFT JOIN users u ON u.id=a.actor_id ORDER BY a.id DESC LIMIT 5');
   state.summary=await db.one(`SELECT
    (SELECT count(*) FROM loans WHERE returned_at IS NULL) AS active,
    (SELECT count(*) FROM loans WHERE returned_at IS NULL AND due_date<?) AS overdue,
-   (SELECT count(*) FROM reservations WHERE status='ready_for_pickup') AS ready`,time.today);
+   (SELECT count(*) FROM reservations WHERE status='ready_for_pickup') AS ready`,today);
  }
  if(view==='circulation'){
   const conditions=[tab==='history'?'l.returned_at IS NOT NULL':'l.returned_at IS NULL'],params=[];
-  if(tab==='overdue'){conditions.push('l.due_date<?');params.push(time.today);}
+  if(tab==='overdue'){conditions.push('l.due_date<?');params.push(today);}
   if(term){conditions.push("lower(b.title || ' ' || u.name || ' ' || c.inventory) LIKE ? ESCAPE '\\'");params.push(searchPattern(term));}
   const result=await paginate(db,q,loanFields+' WHERE '+conditions.join(' AND ')+' ORDER BY l.id DESC',params);
-  state.loans=overdue(result.items,time.today);state.pagination={page:result.page,hasNext:result.hasNext};
+  state.loans=overdue(result.items,today);state.pagination={page:result.page,hasNext:result.hasNext};
  }
  if(view==='readers'){
   const result=await staffReaders(db,q);
@@ -134,6 +140,6 @@ export async function staffState(library,session,q,revision){
   const result=await paginate(db,q,`SELECT a.*,u.name AS actor_name FROM audit a LEFT JOIN users u ON u.id=a.actor_id${clause} ORDER BY a.id DESC`,term?[searchPattern(term)]:[]);
   state.audit=result.items;state.pagination={page:result.page,hasNext:result.hasNext};
  }
- if(view==='reports')state.report=await report(db,q,new Date(time.now));
+ if(view==='reports')state.report=await report(db,q,new Date(now));
  return state;
 }

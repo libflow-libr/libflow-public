@@ -6,15 +6,23 @@ import {normalizePhone,phoneError} from './phone.js';
 const $=selector=>document.querySelector(selector);
 let state,requestVersion=0,busy=false,dirty=false,connected=true,modalContext=null,confirmAction=null,coverData,searchTimer,toastTimer,refreshPending=false;
 let dialogVersion=0;
+let lastShell='',lastPage='';
 const hero={slogan:chooseHeroSlogan(),books:[]};let heroLoad;
 const current=()=>{const [path,query='']=(location.hash.slice(2)||'catalog').split('?');return {route:path,q:new URLSearchParams(query)};};
 function toast(message,error=false){const el=$('#toast');el.className=error?'visible error':'visible';el.innerHTML=`${icon(error?'info':'check')}<span>${e(message)}</span>`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',5500);}
-function render(full=false,keepFocus=false){
+function render(full=false,keepFocus=false,skipUnchanged=false){
  if(!state)return;
  const {route,q}=current();
- const focused=document.activeElement,filter=keepFocus?focused?.dataset.filter:null,selection=filter&&['search','text'].includes(focused.type)?focused.selectionStart:null;
- if(full||!$('#main'))$('#app').innerHTML=shell(state,route);
- $('#main').innerHTML=page(state,route,q,hero);
+ const updateShell=full||!$('#main');
+ const shellMarkup=updateShell?shell(state,route):lastShell;
+ const pageMarkup=page(state,route,q,hero);
+ if(!skipUnchanged||shellMarkup!==lastShell||pageMarkup!==lastPage){
+  const focused=document.activeElement,filter=keepFocus?focused?.dataset.filter:null,selection=filter&&['search','text'].includes(focused.type)?focused.selectionStart:null;
+  if(updateShell)$('#app').innerHTML=shellMarkup;
+  $('#main').innerHTML=pageMarkup;lastShell=shellMarkup;lastPage=pageMarkup;
+  document.title=`${titles[route]??'Сторінка'} — LibFlow`;
+  if(filter){const input=document.querySelector(`[data-filter="${filter}"]`);input?.focus({preventScroll:true});if(selection!==null)input?.setSelectionRange(selection,selection);}
+ }
  if(route==='catalog'&&!heroLoad){
   heroLoad=api.heroBooks().then(({items})=>{
    hero.books=items;
@@ -22,8 +30,6 @@ function render(full=false,keepFocus=false){
    if(covers)covers.innerHTML=heroCovers(items);
   }).catch(()=>{heroLoad=undefined;});
  }
- document.title=`${titles[route]??'Сторінка'} — LibFlow`;
- if(filter){const input=document.querySelector(`[data-filter="${filter}"]`);input?.focus({preventScroll:true});if(selection!==null)input?.setSelectionRange(selection,selection);}
  updateConnection();
 }
 function updateConnection(){
@@ -35,7 +41,7 @@ async function load({full=false,quiet=false}={}){
  try{
    const next=await api.state();if(version!==requestVersion)return;
    state=next;connected=true;
-   if(full||!dirty){render(true,true);refreshModal();}else updateConnection();
+   if(full||!dirty){render(true,true,!full);refreshModal();}else updateConnection();
  }catch(error){
    if(version!==requestVersion)return;connected=false;
    if(!state)$('#app').innerHTML=`<div class="boot error-page">${icon('info')}<h1>Не вдалося відкрити бібліотеку</h1><p>${e(error.message)}</p>${button('Повторити спробу','retry','','primary')}</div>`;
@@ -381,6 +387,7 @@ document.addEventListener('submit',async event=>{
 
 });
 $('#modal').addEventListener('cancel',()=>{++dialogVersion;dirty=false;modalContext=null;confirmAction=null;coverData=undefined;});
+$('#modal').addEventListener('close',event=>{if(!event.target.open)event.target.replaceChildren();});
 $('#modal').addEventListener('click',event=>{if(event.target===$('#modal')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}});
 window.addEventListener('hashchange',()=>{close();dirty=false;clearTimeout(searchTimer);document.body.classList.remove('menu-open');render(true);load({quiet:true});window.scrollTo(0,0);$('#main')?.focus({preventScroll:true});});
 window.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.classList.contains('menu-open')){document.body.classList.remove('menu-open');document.querySelector('.mobile-menu')?.setAttribute('aria-expanded','false');document.querySelector('.mobile-menu')?.focus();}});

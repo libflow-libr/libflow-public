@@ -73,7 +73,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "For librarians, return only the data needed by this workspace screen. Omit for the full legacy representation."
+            "description": "Return only the data needed by the librarian workspace. With compact=1, authentication screens omit catalogue and circulation records. Omit view for the full legacy representation."
           },
           {
             "name": "tab",
@@ -542,6 +542,12 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Select the smaller thumbnail for a catalogue card.",
+            "schema": {"type": "string", "enum": ["card"]}
           }
         ],
         "responses": {

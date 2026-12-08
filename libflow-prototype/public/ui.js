@@ -30,7 +30,11 @@ export const date=(value,zone='Europe/Kyiv',time=false)=>value?new Intl.DateTime
 export const field=(label,name,value='',type='text',attrs='')=>`<label class="field"><span>${e(label)}</span><input name="${name}" type="${type}" value="${e(value)}" ${attrs}></label>`;
 export const notice=(text,kind='info')=>`<div class="notice ${kind}">${icon(kind==='success'?'check':'info')}<div>${text}</div></div>`;
 export const initials=name=>String(name).split(' ').slice(0,2).map(s=>s[0]).join('');
-export const cover=(book={id:1,title:'Ваша наступна книга',author:'LibFlow'},size='')=>book.cover?`<div class="cover uploaded ${size}"><img src="${e(book.cover)}" alt="Обкладинка: ${e(book.title)}"></div>`:`<div class="cover cover-${((book.id-1)%6)+1} ${size}" aria-hidden="true"><span class="cover-series">LIBFLOW · БІБЛІОТЕКА</span><span class="cover-author">${e(book.author)}</span><strong>${e(book.title)}</strong><span class="cover-art"><i></i><i></i><i></i></span><span class="cover-bottom">ЧИТАТИ. ВІДКРИВАТИ. ВІДЧУВАТИ.</span></div>`;
+export const cover=(book={id:1,title:'Ваша наступна книга',author:'LibFlow'},size='',lazy=false)=>{
+ const url=e(book.cover);
+ const variants=lazy&&book.cover?.startsWith('/api/books/')?` srcset="${url}&amp;size=card 1x, ${url} 2x"`:'';
+ return book.cover?`<div class="cover uploaded ${size}"><img src="${url}"${variants} alt="Обкладинка: ${e(book.title)}"${lazy?' loading="lazy" decoding="async"':''}></div>`:`<div class="cover cover-${((book.id-1)%6)+1} ${size}" aria-hidden="true"><span class="cover-series">LIBFLOW · БІБЛІОТЕКА</span><span class="cover-author">${e(book.author)}</span><strong>${e(book.title)}</strong><span class="cover-art"><i></i><i></i><i></i></span><span class="cover-bottom">ЧИТАТИ. ВІДКРИВАТИ. ВІДЧУВАТИ.</span></div>`;
+};
 export const stats=items=>`<div class="stats">${items.map(([label,value,detail,ico])=>`<article class="stat"><div><span>${e(label)}</span><strong>${value}</strong><small>${e(detail)}</small></div><span class="stat-icon">${icon(ico)}</span></article>`).join('')}</div>`;
 export const table=(headers,rows)=>`<div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 export const statusLabel={waiting:'У черзі',ready_for_pickup:'Готова до отримання',available:'Доступний',reserved:'Зарезервований',loaned:'На руках',written_off:'Списаний'};
